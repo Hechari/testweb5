@@ -1,0 +1,2713 @@
+<audio id="glitch-sound" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGmi78OScTgwNUKjk77RgGwU7k9jyz3ktBSh+zPLaizsKGGS56+mjUBELTKXh8bllHAU2jdXty3ovBSuBzvLZijcIG2rB8OWhTAwOUafi8bJfHAU5kdXzzn0vBSh9y/HajDsJFmG36Oqo"></audio>
+    <audio id="metallic-echo" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGmi78OScTgwNUKjk77RgGwU7k9jyz3ktBSh+zPLaizsKGGS56+mjUBELTKXh8bllHAU2jdXty3ovBSuBzvLZijcIG2rB8OWhTAwOUafi8bJfHAU5kdXzzn0vBSh9y/HajDsJFmG36Oqo"></audio>
+    <audio id="page-turn" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGmi78OScTgwNUKjk77RgGwU7k9jyz3ktBSh+zPLaizsKGGS56+mjUBELTKXh8bllHAU2jdXty3ovBSuBzvLZijcIG2rB8OWhTAwOUafi8bJfHAU5kdXzzn0vBSh9y/HajDsJFmG36Oqo"></audio>
+    <audio id="distortion-sound" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGmi78OScTgwNUKjk77RgGwU7k9jyz3ktBSh+zPLaizsKGGS56+mjUBELTKXh8bllHAU2jdXty3ovBSuBzvLZijcIG2rB8OWhTAwOUafi8bJfHAU5kdXzzn0vBSh9y/HajDsJFmG36Oqo"></audio>
+
+    <script>
+        // ========================================
+        // MASTER CONFIGURATION
+        // Easy enable/disable all effects
+        // ========================================
+        const CONFIG = {
+            enableGlitchAlerts: true,
+            enablePageBreaks: true,
+            enableBookPortal: true,
+            enableIdleShock: true,
+            enableSoundEffects: true,
+            enableCursorEffects: true,
+            enableParallax: true,
+            enableReadGlitch: true,
+            enableCakeInteractions: true,
+            enableRandomFlicker: true,
+            idleTimeout: 20000, // 20 seconds
+            alertDuration: 2000,
+            cakeClicksForPortal: 5,
+            secretHotspotEnabled: true,
+        };
+
+        // ========================================
+        // GLOBAL STATE
+        // ========================================
+        let cakeClicks = 0;
+        let mouseX = 0;
+        let mouseY = 0;
+        let idleTimer;
+        let lastActivity = Date.now();
+        let flickerInterval;
+
+        // ========================================
+        // INITIALIZE ON LOAD
+        // ========================================
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('fade-out');
+                initializeExperience();
+            }, 1000);
+        });
+
+        function initializeExperience() {
+            if (CONFIG.enableCursorEffects) initCustomCursor();
+            if (CONFIG.enableParallax) initParallax();
+            if (CONFIG.enableRandomFlicker) initRandomFlicker();
+            if (CONFIG.enableIdleShock) startIdleMonitoring();
+            if (CONFIG.enableReadGlitch) initReadGlitchObserver();
+            
+            loadOldSite();
+        }
+
+        // ========================================
+        // CUSTOM CURSOR SYSTEM
+        // ========================================
+        function initCustomCursor() {
+            const cursor = document.getElementById('custom-cursor');
+            let cursorX = 0;
+            let cursorY = 0;
+            let sparkTimer;
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                cursorX = e.clientX;
+                cursorY = e.clientY;
+                
+                cursor.style.left = cursorX + 'px';
+                cursor.style.top = cursorY + 'px';
+
+                // Create cursor sparks on fast movement
+                clearTimeout(sparkTimer);
+                sparkTimer = setTimeout(() => {
+                    if (Math.random() > 0.7) {
+                        createCursorSpark(cursorX, cursorY);
+                    }
+                }, 50);
+            });
+
+            // Hover effects
+            document.querySelectorAll('a, button, .quiz-option, .goat-option, .cake-emoji, .book-container').forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+            });
+        }
+
+        function createCursorSpark(x, y) {
+            const spark = document.createElement('div');
+            spark.className = 'cursor-spark';
+            spark.style.left = x + 'px';
+            spark.style.top = y + 'px';
+            spark.style.setProperty('--spark-x', Math.random());
+            spark.style.setProperty('--spark-y', Math.random());
+            document.body.appendChild(spark);
+            
+            setTimeout(() => spark.remove(), 600);
+        }
+
+        // ========================================
+        // PARALLAX BACKGROUND
+        // ========================================
+        function initParallax() {
+            const parallaxBg = document.getElementById('parallax-bg');
+            
+            document.addEventListener('mousemove', (e) => {
+                const xMove = (e.clientX / window.innerWidth - 0.5) * 20;
+                const yMove = (e.clientY / window.innerHeight - 0.5) * 20;
+                
+                parallaxBg.style.transform = `translate(${xMove}px, ${yMove}px)`;
+            });
+        }
+
+        // ========================================
+        // RANDOM BACKGROUND FLICKER
+        // ========================================
+        function initRandomFlicker() {
+            flickerInterval = setInterval(() => {
+                if (Math.random() > 0.95) { // 5% chance every interval
+                    document.body.classList.add('flicker');
+                    setTimeout(() => {
+                        document.body.classList.remove('flicker');
+                    }, 100);
+                }
+            }, 3000);
+        }
+
+        // ========================================
+        // READ GLITCH OBSERVER
+        // ========================================
+        function initReadGlitchObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && Math.random() > 0.7) {
+                        entry.target.classList.add('glitch-on-read');
+                        setTimeout(() => {
+                            entry.target.classList.remove('glitch-on-read');
+                        }, 300);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            document.querySelectorAll('.glitchable, .hero h1, .quiz-question').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // ========================================
+        // AUDIO HELPER
+        // ========================================
+        function playSound(id, volume = 0.5) {
+            if (!CONFIG.enableSoundEffects) return;
+            
+            const audio = document.getElementById(id);
+            if (audio) {
+                audio.currentTime = 0;
+                audio.volume = volume;
+                audio.play().catch(e => console.log('Audio blocked:', e));
+            }
+        }
+
+        // ========================================
+        // VIOLENT GLITCH ALERT SYSTEM
+        // ========================================
+        function showGlitchAlert(text, callback) {
+            if (!CONFIG.enableGlitchAlerts) {
+                if (callback) callback();
+                return;
+            }
+
+            const alert = document.getElementById('glitch-alert');
+            const blur = document.getElementById('blur-overlay');
+            const pageBreak = document.getElementById('page-break');
+            const screenCrack = document.getElementById('screen-crack');
+            const pixelBurst = document.getElementById('pixel-burst');
+            
+            // Set text
+            alert.textContent = text;
+            alert.setAttribute('data-text', text);
+            
+            // Play glitch sound
+            playSound('glitch-sound', 0.6);
+            
+            // Violent shake
+            document.body.classList.add('violent-shake');
+            
+            // Activate all effects
+            blur.classList.add('active');
+            alert.classList.add('active');
+            alert.style.opacity = '1';
+            
+            // Page break effects
+            if (CONFIG.enablePageBreaks) {
+                pageBreak.classList.add('active');
+                screenCrack.classList.add('active');
+                createPixelBurst(pixelBurst);
+                
+                setTimeout(() => {
+                    pageBreak.classList.remove('active');
+                    screenCrack.classList.remove('active');
+                }, 500);
+            }
+            
+            // Remove shake
+            setTimeout(() => {
+                document.body.classList.remove('violent-shake');
+            }, 500);
+            
+            // Fade out
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                blur.classList.remove('active');
+                
+                setTimeout(() => {
+                    alert.classList.remove('active');
+                    if (callback) callback();
+                }, 500);
+            }, CONFIG.alertDuration);
+        }
+
+        function createPixelBurst(container) {
+            container.classList.add('active');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < 50; i++) {
+                const pixel = document.createElement('div');
+                pixel.className = 'pixel';
+                pixel.style.left = '50%';
+                pixel.style.top = '50%';
+                
+                const colors = ['#ff0000', '#00ffff', '#ff00ff', '#ffff00'];
+                pixel.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                container.appendChild(pixel);
+                
+                const angle = (Math.PI * 2 * i) / 50;
+                const distance = 100 + Math.random() * 200;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                
+                pixel.animate([
+                    { transform: 'translate(0, 0)', opacity: 1 },
+                    { transform: `translate(${tx}px, ${ty}px)`, opacity: 0 }
+                ], {
+                    duration: 800,
+                    easing: 'ease-out'
+                }).onfinish = () => pixel.remove();
+            }
+            
+            setTimeout(() => {
+                container.classList.remove('active');
+            }, 800);
+        }
+
+        // ========================================
+        // OLD SITE LOADING
+        // ========================================
+        function loadOldSite() {
+            const oldSiteHTML = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <style>
+        body {
+            background-color: #FFDAB9;
+            font-family: 'Signika', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .old-content {
+            text-align: center;
+            animation: fadeIn 2s;
+        }
+        .old-content h1 {
+            font-size: 4rem;
+            color: #BF4136;
+            text-shadow: 3px 3px 5px #fff;
+            margin-bottom: 20px;
+        }
+        .balloons {
+            font-size: 3rem;
+            margin: 20px 0;
+        }
+        .bulbs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+        }
+        .bulb {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            animation: glow 1s infinite alternate;
+        }
+        .bulb:nth-child(1) { background: #F2B300; animation-delay: 0s; }
+        .bulb:nth-child(2) { background: #0719D4; animation-delay: 0.2s; }
+        .bulb:nth-child(3) { background: #D14D39; animation-delay: 0.4s; }
+        .bulb:nth-child(4) { background: #8FAD00; animation-delay: 0.6s; }
+        .bulb:nth-child(5) { background: #8377E4; animation-delay: 0.8s; }
+        .bulb:nth-child(6) { background: #99C96A; animation-delay: 1s; }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 5px currentColor; }
+            to { box-shadow: 0 0 20px currentColor; }
+        }
+    </style>
+</head>
+<body>
+    <div class="old-content">
+        <div class="bulbs">
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+        </div>
+        <h1>Happy Birthday</h1>
+        <div class="balloons">🎈 🎈 🎈</div>
+        <p style="font-size: 1.5rem; color: #666;">OUISS19</p>
+    </div>
+</body>
+</html>
+            `;
+
+            const iframe = document.getElementById('old-iframe');
+            iframe.srcdoc = oldSiteHTML;
+
+            // Start recognition sequence
+            setTimeout(() => {
+                showGlitchAlert("WAIT A MINUTE...", () => {
+                    setTimeout(() => {
+                        showGlitchAlert("HOLD UP...", () => {
+                            setTimeout(() => {
+                                showGlitchAlert("THIS IS FROM LAST YEAR!", () => {
+                                    setTimeout(() => {
+                                        destroyOldSite();
+                                    }, 500);
+                                });
+                            }, 500);
+                        });
+                    }, 500);
+                });
+            }, 3000);
+        }
+
+        // ========================================
+        // DESTROY OLD SITE
+        // ========================================
+        function destroyOldSite() {
+            const oldSite = document.getElementById('old-site');
+            const glitch = document.getElementById('glitch');
+            const newSite = document.getElementById('new-site');
+            const music = document.getElementById('bg-music');
+
+            // Start background music
+            music.volume = 0.25;
+            music.play().catch(e => console.log('Music blocked:', e));
+
+            // Glitch animation
+            glitch.style.opacity = '1';
+            
+            // Violent glitch effect
+            let glitchCount = 0;
+            const glitchInterval = setInterval(() => {
+                document.body.classList.add('violent-shake');
+                setTimeout(() => document.body.classList.remove('violent-shake'), 100);
+                
+                glitchCount++;
+                if (glitchCount > 5) {
+                    clearInterval(glitchInterval);
+                }
+            }, 150);
+
+            // Shatter effect
+            setTimeout(() => {
+                // Create massive particle explosion
+                for (let i = 0; i < 100; i++) {
+                    const particle = document.createElement('div');
+                    const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#ff0066'];
+                    particle.style.cssText = `
+                        position: fixed;
+                        width: ${5 + Math.random() * 10}px;
+                        height: ${5 + Math.random() * 10}px;
+                        background: ${colors[Math.floor(Math.random() * colors.length)]};
+                        border-radius: 50%;
+                        left: 50%;
+                        top: 50%;
+                        z-index: 10002;
+                        box-shadow: 0 0 20px currentColor;
+                    `;
+                    document.body.appendChild(particle);
+
+                    const angle = (Math.PI * 2 * i) / 100;
+                    const velocity = 300 + Math.random() * 400;
+                    const tx = Math.cos(angle) * velocity;
+                    const ty = Math.sin(angle) * velocity;
+
+                    particle.animate([
+                        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                        { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+                    ], {
+                        duration: 1500,
+                        easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+                    }).onfinish = () => particle.remove();
+                }
+
+                setTimeout(() => {
+                    oldSite.style.display = 'none';
+                    glitch.style.opacity = '0';
+                    newSite.classList.add('visible');
+                    
+                    revealNewSite();
+                }, 1000);
+            }, 1000);
+        }
+
+        // ========================================
+        // REVEAL NEW SITE WITH CINEMATIC ENTRANCE
+        // ========================================
+        function revealNewSite() {
+            const heroTitle = document.getElementById('hero-title');
+            
+            // Create particles
+            createFloatingParticles();
+            
+            // Cinematic fade
+            setTimeout(() => {
+                heroTitle.classList.add('cinematic-fade');
+                
+                // Ragebait corruption transform
+                setTimeout(() => {
+                    playSound('metallic-echo', 0.4);
+                    
+                    // Background flicker
+                    document.body.classList.add('flicker');
+                    setTimeout(() => document.body.classList.remove('flicker'), 100);
+                    
+                    heroTitle.classList.add('ragebait-transform');
+                    
+                    // Setup secret triggers
+                    setTimeout(() => {
+                        setupSecretTriggers();
+                        proceedToQuiz();
+                    }, 3000);
+                }, 3000);
+            }, 500);
+        }
+
+        function createFloatingParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 40; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.setProperty('--rand-x', Math.random());
+                particle.style.setProperty('--rand-y', Math.random());
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ========================================
+        // SECRET TRIGGERS SETUP
+        // ========================================
+        function setupSecretTriggers() {
+            // Method 1: Secret hotspot hover
+            if (CONFIG.secretHotspotEnabled) {
+                const hotspot = document.getElementById('secret-hotspot');
+                hotspot.addEventListener('mouseenter', () => {
+                    if (CONFIG.enableBookPortal) {
+                        triggerBookPortal();
+                    }
+                });
+            }
+
+            // Method 2: Cake clicks (setup in cake section)
+            // Method 3: Idle 30s trigger
+            setTimeout(() => {
+                if (cakeClicks < CONFIG.cakeClicksForPortal && CONFIG.enableBookPortal) {
+                    triggerBookPortal();
+                }
+            }, 30000);
+        }
+
+        // ========================================
+        // BOOK PORTAL TRIGGER
+        // ========================================
+        function triggerBookPortal() {
+            const portal = document.getElementById('book-portal');
+            if (portal.classList.contains('active')) return; // Already shown
+            
+            portal.classList.add('active');
+            playSound('page-turn', 0.5);
+            playSound('distortion-sound', 0.3);
+            
+            // Screen shake
+            document.body.classList.add('violent-shake');
+            setTimeout(() => document.body.classList.remove('violent-shake'), 500);
+        }
+
+        // Book container hover effect
+        document.getElementById('book-container').addEventListener('mouseenter', () => {
+            playSound('distortion-sound', 0.4);
+            document.body.classList.add('violent-shake');
+            setTimeout(() => document.body.classList.remove('violent-shake'), 300);
+        });
+
+        function closeBookPortal() {
+            const portal = document.getElementById('book-portal');
+            portal.style.animation = 'portalRipOpen 1s ease-out reverse';
+            
+            setTimeout(() => {
+                portal.classList.remove('active');
+                portal.style.animation = '';
+            }, 1000);
+        }
+
+        // ========================================
+        // ALIVE CAKE SYSTEM
+        // ========================================
+        if (CONFIG.enableCakeInteractions) {
+            document.addEventListener('DOMContentLoaded', () => {
+                const cake = document.getElementById('cake');
+                const cakeText = document.getElementById('cake-text');
+                const messages = ["HEY!", "OUCH!", "STOP IT!", "THAT TICKLES!", "😠"];
+                
+                if (cake) {
+                    cake.addEventListener('click', function(e) {
+                        cakeClicks++;
+                        
+                        // Visual burst
+                        this.classList.add('clicked');
+                        setTimeout(() => this.classList.remove('clicked'), 500);
+                        
+                        // Create mini confetti
+                        for (let i = 0; i < 10; i++) {
+                            const confetti = document.createElement('div');
+                            confetti.className = 'mini-confetti';
+                            confetti.style.left = e.clientX + 'px';
+                            confetti.style.top = e.clientY + 'px';
+                            const colors = ['#ff0066', '#00ffff', '#ff00ff', '#ffff00'];
+                            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                            document.body.appendChild(confetti);
+                            
+                            const angle = (Math.PI * 2 * i) / 10;
+                            const distance = 50 + Math.random() * 50;
+                            
+                            confetti.animate([
+                                { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                                { transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0)`, opacity: 0 }
+                            ], {
+                                duration: 600,
+                                easing: 'ease-out'
+                            }).onfinish = () => confetti.remove();
+                        }
+                        
+                        // Show glitch text
+                        if (cakeClicks <=5) {
+                            cakeText.textContent = messages[Math.min(cakeClicks - 1, messages.length - 1)];
+                            cakeText.classList.add('show');
+                            setTimeout(() => cakeText.classList.remove('show'), 1000);
+                        }
+                        
+                        // Trigger portal on 5th click
+                        if (cakeClicks === CONFIG.cakeClicksForPortal && CONFIG.enableBookPortal) {
+                            setTimeout(() => {
+                                triggerBookPortal();
+                            }, 500);
+                        }
+                        
+                        // Super glitch on many clicks
+                        if (cakeClicks > 7) {
+                            document.body.classList.add('violent-shake');
+                            playSound('glitch-sound', 0.8);
+                            setTimeout(() => document.body.classList.remove('violent-shake'), 300);
+                        }
+                    });
+                }
+            });
+        }
+
+        // ========================================
+        // SMOOTH TRANSITIONS
+        // ========================================
+        function smoothTransition(targetSectionId) {
+            const allSections = document.querySelectorAll('section');
+            const targetSection = document.getElementById(targetSectionId);
+            
+            allSections.forEach(section => {
+                if (!section.classList.contains('hidden')) {
+                    section.classList.add('transitioning-out');
+                }
+            });
+            
+            setTimeout(() => {
+                allSections.forEach(section => {
+                    section.classList.add('hidden');
+                    section.classList.remove('transitioning-out');
+                });
+                
+                targetSection.classList.remove('hidden');
+                targetSection.classList.add('transitioning-in');
+                targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                setTimeout(() => {
+                    targetSection.classList.remove('transitioning-in');
+                }, 700);
+            }, 700);
+        }
+
+        function proceedToQuiz() {
+            setTimeout(() => {
+                smoothTransition('quiz1');
+            }, 3000);
+        }
+
+        // ========================================
+        // QUIZ LOGIC
+        // ========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const isCorrect = this.dataset.answer === 'correct';
+                    
+                    if (isCorrect) {
+                        this.classList.add('correct');
+                        playSound('glitch-sound', 0.3);
+                        setTimeout(() => {
+                            smoothTransition('goat-quiz');
+                        }, 1500);
+                    } else {
+                        this.classList.add('wrong');
+                        playSound('glitch-sound', 0.5);
+                        setTimeout(() => {
+                            this.classList.remove('wrong');
+                        }, 500);
+                    }
+                });
+            });
+        });
+
+        // ========================================
+        // GOAT QUIZ
+        // ========================================
+        let ouissalClicks = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const fethiOption = document.getElementById('fethi-option');
+            const ouissalOption = document.getElementById('ouissal-option');
+
+            if (ouissalOption) {
+                ouissalOption.addEventListener('click', function() {
+                    ouissalClicks++;
+                    const newSize = Math.max(0.4, 1 - (ouissalClicks * 0.12));
+                    const fethiSize = 1 + (ouissalClicks * 0.25);
+                    
+                    this.style.transform = `scale(${newSize})`;
+                    fethiOption.style.transform = `scale(${fethiSize})`;
+                    fethiOption.style.boxShadow = '0 0 50px rgba(255, 215, 0, 0.8)';
+                    fethiOption.style.borderColor = 'gold';
+                    
+                    playSound('glitch-sound', 0.2);
+                });
+            }
+
+            if (fethiOption) {
+                fethiOption.addEventListener('click', function() {
+                    this.classList.add('correct');
+                    playSound('metallic-echo', 0.6);
+                    document.getElementById('goat-modal').classList.add('active');
+                    createMassiveConfetti();
+                });
+            }
+        });
+
+        function createMassiveConfetti() {
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.width = (5 + Math.random() * 10) + 'px';
+                confetti.style.height = confetti.style.width;
+                const colors = ['#ff0066', '#00ffff', '#ff00ff', '#ffff00', '#00ff66', '#ff6600'];
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                document.body.appendChild(confetti);
+                
+                confetti.animate([
+                    { transform: `translateY(0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 100}px) rotate(${360 * (Math.random() * 3)}deg)`, opacity: 0 }
+                ], {
+                    duration: 3000 + Math.random() * 2000,
+                    easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+                }).onfinish = () => confetti.remove();
+            }
+        }
+
+        function continueToMessage() {
+            document.getElementById('goat-modal').classList.remove('active');
+            smoothTransition('message-section');
+            
+            setTimeout(() => {
+                smoothTransition('final-section');
+                createMassiveConfetti();
+            }, 12000);
+        }
+
+        // ========================================
+        // FINAL SECTION INTERACTION
+        // ========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const finalSection = document.getElementById('final-section');
+            if (finalSection) {
+                finalSection.addEventListener('click', function(e) {
+                    if (e.target.id !== 'cake') {
+                        createMassiveConfetti();
+                        playSound('metallic-echo', 0.5);
+                    }
+                });
+            }
+        });
+
+        // ========================================
+        // IDLE SHOCK SYSTEM
+        // ========================================
+        function startIdleMonitoring() {
+            resetIdleTimer();
+            
+            ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'].forEach(event => {
+                document.addEventListener(event, resetIdleTimer, true);
+            });
+        }
+        
+        function resetIdleTimer() {
+            lastActivity = Date.now();
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(triggerIdleShock, CONFIG.idleTimeout);
+        }
+        
+        function triggerIdleShock() {
+            const idleShock = document.getElementById('idle-shock');
+            const warningLine = document.getElementById('warning-line');
+            
+            // Screen flicker
+            idleShock.classList.add('active');
+            playSound('glitch-sound', 0.4);
+            
+            // Warning line
+            setTimeout(() => {
+                warningLine.classList.add('active');
+            }, 200);
+            
+            // Screen shake
+            document.body.classList.add('violent-shake');
+            
+            // Remove effects
+            setTimeout(() => {
+                idleShock.classList.remove('active');
+                warningLine.classList.remove('active');
+                document.body.classList.remove('violent-shake');
+            }, 500);
+            
+            resetIdleTimer();
+        }
+
+        // ========================================
+        // ELEMENT MICRO-GLITCH ON CURSOR NEAR
+        // ========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const glitchableElements = document.querySelectorAll('h1, h2, .quiz-question, .final-message');
+            
+            glitchableElements.forEach(el => {
+                el.addEventListener('mouseenter', function() {
+                    if (Math.random() > 0.6) {
+                        this.style.animation = 'none';
+                        setTimeout(() => {
+                            this.style.animation = '';
+                            this.classList.add('glitch-on-read');
+                            setTimeout(() => {
+                                this.classList.remove('glitch-on-read');
+                            }, 300);
+                        }, 10);
+                        
+                        // Micro spark
+                        if (CONFIG.enableCursorEffects && Math.random() > 0.5) {
+                            createCursorSpark(mouseX, mouseY);
+                        }
+                    }
+                });
+            });
+        });
+
+        // ========================================
+        // LOGO FAST HOVER DISTORTION
+        // ========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const heroTitle = document.getElementById('hero-title');
+            let lastHoverTime = 0;
+            
+            if (heroTitle) {
+                heroTitle.addEventListener('mouseenter', function(e) {
+                    const now = Date.now();
+                    const timeDiff = now - lastHoverTime;
+                    
+                    // Fast hover detection (within 1 second)
+                    if (timeDiff < 1000) {
+                        this.style.filter = 'blur(5px) hue-rotate(180deg)';
+                        this.style.transform = 'scale(1.1) rotate(5deg)';
+                        playSound('distortion-sound', 0.3);
+                        
+                        setTimeout(() => {
+                            this.style.filter = '';
+                            this.style.transform = '';
+                        }, 200);
+                        
+                        // Create pixel sparks
+                        for (let i = 0; i < 10; i++) {
+                            createCursorSpark(e.clientX, e.clientY);
+                        }
+                    }
+                    
+                    lastHoverTime = now;
+                });
+            }
+        });
+
+        // ========================================
+        // ZONE HOVER PIXEL SPARKS
+        // ========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const sparkZones = document.querySelectorAll('.quiz-container, .message-container, .hero-content');
+            
+            sparkZones.forEach(zone => {
+                zone.addEventListener('mouseenter', function() {
+                    if (CONFIG.enableCursorEffects && Math.random() > 0.7) {
+                        const rect = this.getBoundingClientRect();
+                        const x = rect.left + Math.random() * rect.width;
+                        const y = rect.top + Math.random() * rect.height;
+                        
+                        for (let i = 0; i < 5; i++) {
+                            setTimeout(() => {
+                                createCursorSpark(x, y);
+                            }, i * 50);
+                        }
+                    }
+                });
+            });
+        });
+
+        // ========================================
+        // KEYBOARD SEQUENCE TRIGGER (EASTER EGG)
+        // Optional: Type "MURDER" to reveal book
+        // ========================================
+        let typedSequence = '';
+        const secretCode = 'MURDER';
+
+        document.addEventListener('keypress', (e) => {
+            typedSequence += e.key.toUpperCase();
+            
+            if (typedSequence.length > secretCode.length) {
+                typedSequence = typedSequence.slice(-secretCode.length);
+            }
+            
+            if (typedSequence === secretCode && CONFIG.enableBookPortal) {
+                triggerBookPortal();
+                typedSequence = ''; // Reset
+            }
+        });
+
+        // ========================================
+        // VISIBILITY CHANGE - PAUSE/RESUME
+        // ========================================
+        document.addEventListener('visibilitychange', () => {
+            const music = document.getElementById('bg-music');
+            
+            if (document.hidden) {
+                music.pause();
+            } else {
+                music.play().catch(e => console.log('Music resume blocked'));
+            }
+        });
+
+        // ========================================
+        // PERFORMANCE OPTIMIZATION
+        // Disable animations on low-end devices
+        // ========================================
+        function detectPerformance() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            const isLowEnd = navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4;
+            
+            if (isMobile || isLowEnd) {
+                // Reduce particle count
+                document.querySelectorAll('.particle').forEach((p, i) => {
+                    if (i > 20) p.remove();
+                });
+                
+                // Simplify some animations
+                document.documentElement.style.setProperty('--animation-speed', '1.5');
+            }
+        }
+
+        detectPerformance();
+
+        // ========================================
+        // CONSOLE EASTER EGG
+        // ========================================
+        console.log('%c🎂 Happy Birthday Themy! 🎉', 'font-size: 20px; color: #ff0066; font-weight: bold; text-shadow: 2px 2px 0 #00ffff;');
+        console.log('%cYou found a secret! Type "MURDER" anywhere on the page to reveal a hidden surprise... 📚', 'font-size: 14px; color: #00ffff;');
+        console.log('%cBuilt with ❤️ by Fethi', 'font-size: 12px; color: #666;');
+
+        // ========================================
+        // TOUCH DEVICE OPTIMIZATIONS
+        // ========================================
+        if ('ontouchstart' in window) {
+            // Disable custom cursor on touch devices
+            document.getElementById('custom-cursor').style.display = 'none';
+            document.body.style.cursor = 'auto';
+            
+            // Add touch feedback
+            document.querySelectorAll('button, .quiz-option, .goat-option, .cake-emoji').forEach(el => {
+                el.addEventListener('touchstart', function() {
+                    this.style.transform = 'scale(0.95)';
+                });
+                
+                el.addEventListener('touchend', function() {
+                    this.style.transform = '';
+                });
+            });
+        }
+
+        // ========================================
+        // AUTO-SCROLL PREVENTION
+        // Keep user in current section
+        // ========================================
+        let isTransitioning = false;
+
+        function preventAutoScroll() {
+            if (isTransitioning) return;
+            
+            const sections = document.querySelectorAll('section:not(.hidden)');
+            const currentSection = Array.from(sections).find(section => {
+                const rect = section.getBoundingClientRect();
+                return rect.top <= window.innerHeight / 2 && rect.bottom >= window.innerHeight / 2;
+            });
+            
+            if (currentSection) {
+                currentSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Prevent accidental scrolling away
+        let scrollTimeout;
+        window.addEventListener('scroll', () => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(preventAutoScroll, 100);
+        });
+
+        // ========================================
+        // ACCESSIBILITY ENHANCEMENTS
+        // ========================================
+        
+        // Reduce motion for users who prefer it
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.querySelectorAll('*').forEach(el => {
+                el.style.animation = 'none !important';
+                el.style.transition = 'none !important';
+            });
+            
+            CONFIG.enableGlitchAlerts = false;
+            CONFIG.enablePageBreaks = false;
+            CONFIG.enableCursorEffects = false;
+            
+            console.log('Reduced motion mode activated for accessibility.');
+        }
+
+        // Keyboard navigation enhancement
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                // Close any open modals
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+                
+                // Close book portal
+                if (document.getElementById('book-portal').classList.contains('active')) {
+                    closeBookPortal();
+                }
+            }
+        });
+
+        // Focus trap for modals
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    const focusableElements = modal.querySelectorAll('button, a, input, select, textarea');
+                    const firstElement = focusableElements[0];
+                    const lastElement = focusableElements[focusableElements.length - 1];
+                    
+                    if (e.shiftKey && document.activeElement === firstElement) {
+                        e.preventDefault();
+                        lastElement.focus();
+                    } else if (!e.shiftKey && document.activeElement === lastElement) {
+                        e.preventDefault();
+                        firstElement.focus();
+                    }
+                }
+            });
+        });
+
+        // ========================================
+        // DEBUG MODE (Console commands)
+        // ========================================
+        window.DEBUG = {
+            showBookPortal: () => triggerBookPortal(),
+            skipToQuiz: () => smoothTransition('quiz1'),
+            skipToGoat: () => smoothTransition('goat-quiz'),
+            skipToMessage: () => smoothTransition('message-section'),
+            skipToFinal: () => smoothTransition('final-section'),
+            triggerGlitch: (text) => showGlitchAlert(text || "GLITCH!"),
+            enableAll: () => {
+                Object.keys(CONFIG).forEach(key => {
+                    if (typeof CONFIG[key] === 'boolean') CONFIG[key] = true;
+                });
+                console.log('All effects enabled!');
+            },
+            disableAll: () => {
+                Object.keys(CONFIG).forEach(key => {
+                    if (typeof CONFIG[key] === 'boolean') CONFIG[key] = false;
+                });
+                console.log('All effects disabled!');
+            },
+            config: CONFIG
+        };
+
+        console.log('%cDEBUG MODE AVAILABLE', 'font-size: 16px; color: #00ff00; font-weight: bold;');
+        console.log('%cTry: DEBUG.showBookPortal() or DEBUG.skipToFinal()', 'font-size: 12px; color: #00ff00;');
+
+        // ========================================
+        // ANALYTICS PLACEHOLDER
+        // Track user interactions (optional)
+        // ========================================
+        function trackEvent(eventName, data = {}) {
+            // Placeholder for analytics
+            console.log(`Event: ${eventName}`, data);
+            
+            // Example: Google Analytics
+            // if (typeof gtag !== 'undefined') {
+            //     gtag('event', eventName, data);
+            // }
+        }
+
+        // Track important moments
+        document.addEventListener('DOMContentLoaded', () => {
+            trackEvent('page_loaded');
+            
+            // Track quiz answers
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    trackEvent('quiz_answer', {
+                        correct: this.dataset.answer === 'correct'
+                    });
+                });
+            });
+            
+            // Track book portal discovery
+            const bookPortal = document.getElementById('book-portal');
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.target.classList.contains('active')) {
+                        trackEvent('secret_discovered', { secret: 'book_portal' });
+                    }
+                });
+            });
+            
+            if (bookPortal) {
+                observer.observe(bookPortal, { attributes: true, attributeFilter: ['class'] });
+            }
+            
+            // Track cake clicks
+            const cake = document.getElementById('cake');
+            if (cake) {
+                cake.addEventListener('click', () => {
+                    trackEvent('cake_clicked', { clicks: cakeClicks });
+                });
+            }
+        });
+
+        // ========================================
+        // ERROR HANDLING
+        // ========================================
+        window.addEventListener('error', (e) => {
+            console.error('Runtime error:', e.error);
+            // Graceful degradation - disable problematic features
+            if (e.error && e.error.message.includes('audio')) {
+                CONFIG.enableSoundEffects = false;
+                console.log('Audio disabled due to error.');
+            }
+        });
+
+        // Promise rejection handling
+        window.addEventListener('unhandledrejection', (e) => {
+            console.error('Unhandled promise rejection:', e.reason);
+            e.preventDefault();
+        });
+
+        // ========================================
+        // PRELOAD CRITICAL ASSETS
+        // ========================================
+        function preloadAssets() {
+            // Preload audio
+            const audioIds = ['bg-music', 'glitch-sound', 'metallic-echo', 'page-turn', 'distortion-sound'];
+            audioIds.forEach(id => {
+                const audio = document.getElementById(id);
+                if (audio) {
+                    audio.load();
+                }
+            });
+        }
+
+        preloadAssets();
+
+        // ========================================
+        // FINAL INITIALIZATION
+        // ========================================
+        console.log('%c✨ Birthday Experience Loaded Successfully! ✨', 'font-size: 18px; color: #ff0066; font-weight: bold;');
+        console.log(`%cActive Features: ${Object.entries(CONFIG).filter(([k, v]) => v === true).map(([k]) => k).join(', ')}`, 'font-size: 12px; color: #00ffff;');
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Themy ✨</title>
+    <style>
+        /* ========================================
+           BASE STYLES & RESET
+        ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: #0a0a0a;
+            color: #fff;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        #custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ff0066;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transition: transform 0.15s ease;
+            mix-blend-mode: difference;
+            box-shadow: 0 0 10px #ff0066;
+        }
+
+        #custom-cursor.hover {
+            transform: scale(2);
+            background: rgba(255, 0, 102, 0.2);
+        }
+
+        /* Background Scanlines */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.03) 0px,
+                transparent 1px,
+                transparent 2px,
+                rgba(255, 255, 255, 0.03) 3px
+            );
+            pointer-events: none;
+            z-index: 1;
+            animation: scanlineDrift 10s linear infinite;
+        }
+
+        @keyframes scanlineDrift {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(20px); }
+        }
+
+        /* Random Background Flicker */
+        @keyframes randomFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.95; }
+        }
+
+        body.flicker {
+            animation: randomFlicker 0.1s;
+        }
+
+        /* Parallax Container */
+        .parallax-bg {
+            position: fixed;
+            top: -10%;
+            left: -10%;
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #0a0a0a 100%);
+            z-index: 0;
+            transition: transform 0.3s ease-out;
+        }
+
+        /* ========================================
+           VIOLENT GLITCH ALERTS
+        ======================================== */
+        .glitch-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 99999;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 
+                0 0 10px #ff0000,
+                0 0 20px #ff0000,
+                0 0 30px #ff0000,
+                3px 3px 0 #ff00ff,
+                -3px -3px 0 #00ffff;
+            opacity: 0;
+            pointer-events: none;
+            letter-spacing: 8px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .glitch-alert::before,
+        .glitch-alert::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .glitch-alert::before {
+            left: 3px;
+            text-shadow: -3px 0 #ff00ff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 0.3s infinite linear alternate-reverse;
+        }
+
+        .glitch-alert::after {
+            left: -3px;
+            text-shadow: -3px 0 #00ffff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim-2 0.3s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+            20% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+            40% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+            60% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+            80% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+            100% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+            20% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+            40% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+            60% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+            80% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+            100% { clip: rect(random(100) + px, 9999px, random(100) + px, 0); }
+        }
+
+        .glitch-alert.active {
+            animation: violentAppear 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        @keyframes violentAppear {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.3) rotate(-10deg);
+                filter: blur(20px) hue-rotate(0deg);
+            }
+            30% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.3) rotate(5deg);
+                filter: blur(5px) hue-rotate(180deg);
+            }
+            60% {
+                transform: translate(-50%, -50%) scale(0.9) rotate(-3deg);
+                filter: blur(2px) hue-rotate(90deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+                filter: blur(0) hue-rotate(0deg);
+            }
+        }
+
+        /* Blur Overlay */
+        .blur-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backdrop-filter: blur(15px) saturate(150%);
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 99998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .blur-overlay.active {
+            opacity: 1;
+        }
+
+        /* Screen Shake */
+        @keyframes violentShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-15px, 10px) rotate(-2deg); }
+            20% { transform: translate(15px, -10px) rotate(2deg); }
+            30% { transform: translate(-10px, 15px) rotate(-1deg); }
+            40% { transform: translate(10px, -15px) rotate(1deg); }
+            50% { transform: translate(-15px, -10px) rotate(-2deg); }
+            60% { transform: translate(15px, 10px) rotate(2deg); }
+            70% { transform: translate(-10px, -15px) rotate(-1deg); }
+            80% { transform: translate(10px, 15px) rotate(1deg); }
+            90% { transform: translate(-5px, -5px) rotate(-0.5deg); }
+        }
+
+        body.violent-shake {
+            animation: violentShake 0.5s;
+        }
+
+        /* ========================================
+           PAGE BREAK EFFECTS
+        ======================================== */
+        .page-break-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99997;
+            pointer-events: none;
+            opacity: 0;
+            mix-blend-mode: screen;
+        }
+
+        .page-break-effect.active {
+            opacity: 1;
+            animation: chromaticTear 0.5s ease-out;
+        }
+
+        @keyframes chromaticTear {
+            0% {
+                filter: drop-shadow(0 0 0 red) drop-shadow(0 0 0 cyan);
+            }
+            20% {
+                filter: drop-shadow(10px 0 0 red) drop-shadow(-10px 0 0 cyan);
+            }
+            40% {
+                filter: drop-shadow(15px 0 0 red) drop-shadow(-15px 0 0 cyan) drop-shadow(0 15px 0 yellow);
+            }
+            60% {
+                filter: drop-shadow(10px 0 0 red) drop-shadow(-10px 0 0 cyan);
+            }
+            100% {
+                filter: drop-shadow(0 0 0 red) drop-shadow(0 0 0 cyan);
+            }
+        }
+
+        /* Screen Crack */
+        .screen-crack {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, 
+                transparent 0%,
+                #ff0000 10%,
+                #00ffff 30%,
+                #ff00ff 50%,
+                #ffff00 70%,
+                #ff0000 90%,
+                transparent 100%
+            );
+            transform: translateX(-50%) scaleY(0);
+            z-index: 99996;
+            box-shadow: 
+                0 0 30px #ff0000,
+                0 0 60px #00ffff;
+        }
+
+        .screen-crack.active {
+            animation: crackRip 0.5s ease-out;
+        }
+
+        @keyframes crackRip {
+            0% {
+                transform: translateX(-50%) scaleY(0) scaleX(1);
+                opacity: 0;
+            }
+            30% {
+                transform: translateX(-50%) scaleY(1) scaleX(3);
+                opacity: 1;
+            }
+            60% {
+                transform: translateX(-50%) scaleY(1) scaleX(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-50%) scaleY(0) scaleX(1);
+                opacity: 0;
+            }
+        }
+
+        /* Pixel Dispersion */
+        .pixel-burst {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 99995;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pixel-burst.active {
+            opacity: 1;
+        }
+
+        .pixel {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        /* ========================================
+           OLD SITE CONTAINER
+        ======================================== */
+        #old-site {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: #000;
+            transition: opacity 0.5s;
+        }
+
+        #old-site iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .glitch-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10000;
+            opacity: 0;
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        /* ========================================
+           NEW SITE STYLES
+        ======================================== */
+        #new-site {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        #new-site.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Section Transitions */
+        section {
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, opacity;
+        }
+
+        section.transitioning-out {
+            opacity: 0;
+            filter: blur(20px);
+            transform: translateY(-50px) scale(0.95);
+        }
+
+        section.transitioning-in {
+            animation: elegantTransitionIn 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes elegantTransitionIn {
+            0% {
+                opacity: 0;
+                filter: blur(20px);
+                transform: translateY(50px) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                filter: blur(0);
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a0a2e 0%, #0f0518 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 3;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Invisible Hotspot for Secret */
+        .secret-hotspot {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 50px;
+            height: 50px;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 8vw, 6rem);
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px rgba(255, 0, 102, 0.5);
+            opacity: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .hero h1.glitch-on-read {
+            animation: subtleReadGlitch 0.3s;
+        }
+
+        @keyframes subtleReadGlitch {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-2px, 2px); filter: hue-rotate(90deg); }
+            75% { transform: translate(2px, -2px); filter: hue-rotate(-90deg); }
+        }
+
+        .hero h1.cinematic-fade {
+            animation: cinematicFadeIn 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes cinematicFadeIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(50px);
+                filter: blur(30px);
+            }
+            60% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        .hero h1.ragebait-transform {
+            animation: ragebaitCorrupt 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        @keyframes ragebaitCorrupt {
+            0% {
+                filter: blur(0) hue-rotate(0deg);
+                transform: scale(1);
+            }
+            20% {
+                filter: blur(10px) hue-rotate(180deg);
+                transform: scale(1.2) rotate(5deg);
+            }
+            40% {
+                filter: blur(5px) hue-rotate(360deg);
+                transform: scale(0.9) rotate(-5deg);
+            }
+            60% {
+                filter: blur(15px) hue-rotate(540deg);
+                transform: scale(1.1) rotate(3deg);
+            }
+            80% {
+                filter: blur(3px) hue-rotate(720deg);
+                transform: scale(0.95) rotate(-2deg);
+            }
+            100% {
+                filter: blur(0) hue-rotate(0deg);
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            opacity: 0;
+            animation: fadeInUp 1s ease 0.5s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Particles */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(255, 0, 102, 0.6);
+            border-radius: 50%;
+            animation: particleFloat 20s infinite;
+            box-shadow: 0 0 10px rgba(255, 0, 102, 0.8);
+        }
+
+        @keyframes particleFloat {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(
+                    calc(-100px + 200px * var(--rand-x)),
+                    calc(-200px + 100px * var(--rand-y))
+                ) scale(0.5);
+            }
+        }
+
+        /* Cursor Sparks */
+        .cursor-spark {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: #ff0066;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99998;
+            animation: sparkFade 0.6s ease-out forwards;
+            box-shadow: 0 0 10px #ff0066;
+        }
+
+        @keyframes sparkFade {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(
+                    calc(-20px + 40px * var(--spark-x)),
+                    calc(-20px + 40px * var(--spark-y))
+                ) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* ========================================
+           SECRET BOOK PORTAL
+        ======================================== */
+        .book-portal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100000;
+            opacity: 0;
+            pointer-events: none;
+            filter: blur(20px);
+        }
+
+        .book-portal.active {
+            opacity: 1;
+            pointer-events: all;
+            filter: blur(0);
+            animation: portalRipOpen 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes portalRipOpen {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(0deg);
+                filter: blur(30px) hue-rotate(0deg);
+            }
+            40% {
+                transform: translate(-50%, -50%) scale(1.3) rotate(180deg);
+                filter: blur(10px) hue-rotate(360deg);
+            }
+            70% {
+                transform: translate(-50%, -50%) scale(0.9) rotate(340deg);
+                filter: blur(5px) hue-rotate(180deg);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1) rotate(360deg);
+                filter: blur(0) hue-rotate(0deg);
+            }
+        }
+
+        .portal-ring {
+            width: 450px;
+            height: 450px;
+            border: 4px solid;
+            border-color: #ff0000 #00ffff #ff00ff #ffff00;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: portalSpin 4s linear infinite, portalPulse 2s ease-in-out infinite;
+            box-shadow: 
+                inset 0 0 50px rgba(255, 0, 0, 0.5),
+                0 0 50px rgba(0, 255, 255, 0.5);
+        }
+
+        @keyframes portalSpin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes portalPulse {
+            0%, 100% {
+                box-shadow: 
+                    inset 0 0 30px rgba(255, 0, 0, 0.3),
+                    0 0 30px rgba(0, 255, 255, 0.3);
+            }
+            50% {
+                box-shadow: 
+                    inset 0 0 60px rgba(255, 0, 0, 0.7),
+                    0 0 60px rgba(0, 255, 255, 0.7);
+            }
+        }
+
+        .book-container {
+            position: relative;
+            width: 300px;
+            height: 420px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            z-index: 2;
+        }
+
+        .book-container:hover {
+            transform: scale(1.05);
+        }
+
+        .book-cover {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #2a0a0a, #1a0505);
+            border-radius: 12px;
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.9),
+                0 0 0 4px #8b0000,
+                0 0 30px #ff0000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            animation: bookFloat 3s ease-in-out infinite, bookGlitchPulse 5s infinite;
+        }
+
+        @keyframes bookFloat {
+            0%, 100% { 
+                transform: translateY(0) rotateY(0deg);
+            }
+            50% { 
+                transform: translateY(-15px) rotateY(8deg);
+            }
+        }
+
+        @keyframes bookGlitchPulse {
+            0%, 90%, 100% {
+                filter: none;
+            }
+            93% {
+                filter: drop-shadow(3px 0 0 red) drop-shadow(-3px 0 0 cyan);
+            }
+            96% {
+                filter: drop-shadow(-3px 0 0 red) drop-shadow(3px 0 0 cyan);
+            }
+        }
+
+        .book-cover::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 0, 0, 0.1),
+                transparent
+            );
+            animation: bookScan 4s infinite;
+        }
+
+        @keyframes bookScan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .book-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            text-align: center;
+            color: #ff0000;
+            text-shadow: 
+                0 0 20px #ff0000,
+                3px 3px 0 #000,
+                -1px -1px 0 #8b0000;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .book-author {
+            font-size: 1.3rem;
+            color: #fff;
+            text-align: center;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px #000;
+        }
+
+        .book-subtitle {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+
+        /* Pixel Sparks around portal */
+        .portal-spark {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: #fff;
+            box-shadow: 0 0 15px currentColor;
+            border-radius: 50%;
+            animation: portalSparkFloat 3s infinite;
+        }
+
+        @keyframes portalSparkFloat {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translate(
+                    calc(-30px + 60px * var(--spark-x)),
+                    calc(-30px + 60px * var(--spark-y))
+                ) scale(0.5);
+                opacity: 0.3;
+            }
+        }
+
+        .portal-spark:nth-child(1) { top: 10%; left: 10%; --spark-x: 0.2; --spark-y: 0.8; background: #ff0000; }
+        .portal-spark:nth-child(2) { top: 20%; right: 15%; --spark-x: 0.9; --spark-y: 0.3; background: #00ffff; }
+        .portal-spark:nth-child(3) { bottom: 15%; left: 20%; --spark-x: 0.1; --spark-y: 0.7; background: #ff00ff; }
+        .portal-spark:nth-child(4) { bottom: 25%; right: 10%; --spark-x: 0.8; --spark-y: 0.4; background: #ffff00; }
+        .portal-spark:nth-child(5) { top: 50%; left: 5%; --spark-x: 0.5; --spark-y: 0.6; background: #ff0066; }
+        .portal-spark:nth-child(6) { top: 60%; right: 8%; --spark-x: 0.3; --spark-y: 0.9; background: #00ff66; }
+
+        .close-portal {
+            position: absolute;
+            bottom: -90px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 50px;
+            background: rgba(139, 0, 0, 0.5);
+            border: 3px solid #ff0000;
+            color: #fff;
+            font-size: 1.3rem;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .close-portal:hover {
+            background: rgba(139, 0, 0, 0.8);
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        /* ========================================
+           IDLE SHOCK SYSTEM
+        ======================================== */
+        .idle-shock {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(139, 0, 0, 0.15);
+            z-index: 99994;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .idle-shock.active {
+            animation: idleFlickerShock 0.5s;
+        }
+
+        @keyframes idleFlickerShock {
+            0%, 100% { opacity: 0; }
+            10%, 30%, 50%, 70%, 90% { opacity: 1; }
+            20%, 40%, 60%, 80% { opacity: 0; }
+        }
+
+        .warning-line {
+            position: fixed;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                transparent 0%,
+                #ff0000 20%,
+                #ff0000 80%,
+                transparent 100%
+            );
+            box-shadow: 0 0 30px #ff0000;
+            z-index: 99993;
+            opacity: 0;
+            transform: translateY(-50%) scaleX(0);
+        }
+
+        .warning-line.active {
+            animation: warningScan 0.5s ease-out;
+        }
+
+        @keyframes warningScan {
+            0% {
+                opacity: 0;
+                transform: translateY(-50%) scaleX(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-50%) scaleX(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50%) scaleX(1);
+            }
+        }
+
+        /* ========================================
+           ALIVE CAKE SYSTEM
+        ======================================== */
+        .cake-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .cake-emoji {
+            font-size: 8rem;
+            cursor: pointer;
+            display: inline-block;
+            transition: transform 0.3s ease;
+            animation: cakeBreathing 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 100, 0, 0.6));
+        }
+
+        @keyframes cakeBreathing {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 20px rgba(255, 100, 0, 0.6));
+            }
+            50% {
+                transform: scale(1.05);
+                filter: drop-shadow(0 0 40px rgba(255, 150, 0, 0.9));
+            }
+        }
+
+        .cake-emoji:hover {
+            animation: cakeFlickerCandles 0.3s infinite;
+        }
+
+        @keyframes cakeFlickerCandles {
+            0%, 100% {
+                filter: brightness(1) drop-shadow(0 0 20px rgba(255, 100, 0, 0.6));
+            }
+            50% {
+                filter: brightness(1.5) drop-shadow(0 0 50px rgba(255, 200, 0, 1));
+            }
+        }
+
+        .cake-emoji.clicked {
+            animation: cakeBurst 0.5s ease-out;
+        }
+
+        @keyframes cakeBurst {
+            0% {
+                transform: scale(1);
+            }
+            30% {
+                transform: scale(1.3) rotate(10deg);
+                filter: brightness(2) drop-shadow(0 0 80px rgba(255, 200, 0, 1));
+            }
+            60% {
+                transform: scale(0.9) rotate(-5deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .cake-glitch-text {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #ff0000;
+            text-shadow: 
+                2px 2px 0 #00ffff,
+                -2px -2px 0 #ff00ff;
+            opacity: 0;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .cake-glitch-text.show {
+            animation: glitchTextPop 1s ease-out;
+        }
+
+        @keyframes glitchTextPop {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px) scale(0.5);
+            }
+            20% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0) scale(1.2);
+            }
+            80% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(-10px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-30px) scale(0.8);
+            }
+        }
+
+        /* Mini Confetti from Cake */
+        .mini-confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* ========================================
+           QUIZ SECTIONS
+        ======================================== */
+        .quiz-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2d1b4e 0%, #1a0f2e 100%);
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .quiz-container {
+            max-width: 600px;
+            background: rgba(20, 10, 30, 0.7);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                inset 0 0 0 2px rgba(255, 0, 102, 0.3);
+            border: 2px solid rgba(255, 0, 102, 0.2);
+        }
+
+        .quiz-question {
+            font-size: clamp(1.2rem, 4vw, 2rem);
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(255, 0, 102, 0.5);
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .quiz-option {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 0, 102, 0.3);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 102, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .quiz-option:hover::before {
+            left: 100%;
+        }
+
+        .quiz-option:hover {
+            background: rgba(255, 0, 102, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 0, 102, 0.3);
+            border-color: rgba(255, 0, 102, 0.6);
+        }
+
+        .quiz-option.correct {
+            background: rgba(0, 255, 100, 0.2);
+            border-color: #00ff64;
+            animation: correctPulse 0.6s;
+        }
+
+        .quiz-option.wrong {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: #ff0000;
+            animation: wrongShake 0.5s;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 40px #00ff64; }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-15px); }
+            75% { transform: translateX(15px); }
+        }
+
+        /* GOAT Quiz */
+        .goat-quiz {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #4a1942 0%, #2d0f2b 100%);
+            padding: 40px 20px;
+        }
+
+        .goat-options {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .goat-option {
+            padding: 40px 60px;
+            background: rgba(255, 0, 102, 0.1);
+            border: 4px solid rgba(255, 0, 102, 0.4);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .goat-option::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(255, 0, 102, 0.3), transparent);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+            border-radius: 50%;
+        }
+
+        .goat-option:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .goat-option:hover {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 0 50px rgba(255, 0, 102, 0.6);
+        }
+
+        /* Message Section */
+        .message-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a0a2e 0%, #0f0518 100%);
+            padding: 40px 20px;
+        }
+
+        .message-container {
+            max-width: 800px;
+            text-align: center;
+        }
+
+        .message-container h2 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 30px;
+            text-shadow: 0 0 30px rgba(255, 0, 102, 0.6);
+        }
+
+        .message-text {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            line-height: 1.8;
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        .message-text p {
+            margin-bottom: 20px;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        .message-text p.glitch-on-read {
+            animation: subtleReadGlitch 0.3s;
+        }
+
+        .quote-box {
+            margin: 40px 0;
+            padding: 30px;
+            background: rgba(255, 0, 102, 0.05);
+            backdrop-filter: blur(10px);
+            border-left: 5px solid #ff0066;
+            border-radius: 10px;
+            font-style: italic;
+            opacity: 0;
+            animation: fadeInUp 1s ease 0.5s forwards;
+            box-shadow: 0 0 30px rgba(255, 0, 102, 0.2);
+        }
+
+        /* Final Section */
+        .final-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2d1b4e 0%, #1a0f2e 100%);
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .final-message {
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            margin-top: 30px;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(255, 0, 102, 0.6);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            z-index: 99990;
+        }
+
+        /* Hidden initially */
+        .hidden {
+            display: none;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a0a2e 0%, #0f0518 100%);
+            padding: 50px;
+            border-radius: 20px;
+            max-width: 500px;
+            text-align: center;
+            animation: modalPopIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border: 3px solid rgba(255, 0, 102, 0.5);
+            box-shadow: 0 0 60px rgba(255, 0, 102, 0.4);
+        }
+
+        @keyframes modalPopIn {
+            from {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 0, 102, 0.8);
+        }
+
+        .modal-content button {
+            margin-top: 30px;
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            background: rgba(255, 0, 102, 0.3);
+            border: 3px solid #ff0066;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #fff;
+            font-weight: 700;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .modal-content button:hover {
+            background: rgba(255, 0, 102, 0.6);
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 0, 102, 0.8);
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: scrollBounce 2s infinite;
+            z-index: 10;
+        }
+
+        .scroll-indicator span {
+            display: block;
+            width: 30px;
+            height: 50px;
+            border: 2px solid rgba(255, 0, 102, 0.8);
+            border-radius: 25px;
+            position: relative;
+            box-shadow: 0 0 20px rgba(255, 0, 102, 0.4);
+        }
+
+        .scroll-indicator span::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background: #ff0066;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            animation: scrollDot 2s infinite;
+            box-shadow: 0 0 10px #ff0066;
+        }
+
+        @keyframes scrollBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        @keyframes scrollDot {
+            0% {
+                top: 10px;
+                opacity: 1;
+            }
+            100% {
+                top: 30px;
+                opacity: 0;
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .book-container {
+                width: 250px;
+                height: 350px;
+            }
+            
+            .portal-ring {
+                width: 320px;
+                height: 320px;
+            }
+            
+            .glitch-alert {
+                font-size: clamp(1.5rem, 6vw, 3rem);
+                padding: 0 20px;
+                letter-spacing: 3px;
+            }
+
+            .goat-option {
+                padding: 30px 40px;
+                font-size: 2rem;
+            }
+
+            .cake-emoji {
+                font-size: 6rem;
+            }
+        }
+
+        /* Loading State */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            z-index: 999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transition: opacity 0.5s;
+        }
+
+        .loading-overlay.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-text {
+            font-size: 2rem;
+            color: #ff0066;
+            animation: loadingPulse 1.5s infinite;
+        }
+
+        @keyframes loadingPulse {
+            0%, 100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-text">Loading Experience...</div>
+    </div>
+
+    <!-- Parallax Background -->
+    <div class="parallax-bg" id="parallax-bg"></div>
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor"></div>
+    
+    <!-- Glitch Alert System -->
+    <div class="glitch-alert" id="glitch-alert" data-text=""></div>
+    <div class="blur-overlay" id="blur-overlay"></div>
+    <div class="page-break-effect" id="page-break"></div>
+    <div class="screen-crack" id="screen-crack"></div>
+    <div class="pixel-burst" id="pixel-burst"></div>
+    
+    <!-- Idle Shock Effects -->
+    <div class="idle-shock" id="idle-shock"></div>
+    <div class="warning-line" id="warning-line"></div>
+
+    <!-- OLD SITE (will be destroyed) -->
+    <div id="old-site">
+        <iframe id="old-iframe"></iframe>
+    </div>
+
+    <div class="glitch-overlay" id="glitch"></div>
+
+    <!-- Secret Book Portal -->
+    <div class="book-portal" id="book-portal">
+        <div class="portal-ring"></div>
+        <div class="book-container" id="book-container">
+            <div class="book-cover">
+                <div class="book-title">A Good Girl's<br>Guide to Murder</div>
+                <div class="book-author">Holly Jackson</div>
+                <div class="book-subtitle">✨ Secret Discovered ✨</div>
+            </div>
+        </div>
+        <!-- Portal Sparks -->
+        <div class="portal-spark"></div>
+        <div class="portal-spark"></div>
+        <div class="portal-spark"></div>
+        <div class="portal-spark"></div>
+        <div class="portal-spark"></div>
+        <div class="portal-spark"></div>
+        <button class="close-portal" onclick="closeBookPortal()">Continue →</button>
+    </div>
+
+    <!-- NEW SITE -->
+    <div id="new-site">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="secret-hotspot" id="secret-hotspot" title="???"></div>
+            <div class="particles" id="particles"></div>
+            <div class="hero-content">
+                <h1 id="hero-title">Happy 20th Birthday, Themy! 🎉</h1>
+                <p>Get ready for something special...</p>
+            </div>
+            <div class="scroll-indicator">
+                <span></span>
+            </div>
+        </section>
+
+        <!-- Quiz Section 1 -->
+        <section class="quiz-section hidden" id="quiz1">
+            <div class="quiz-container">
+                <h2 class="quiz-question">Where did we meet for the first time? 🤔</h2>
+                <div class="quiz-options">
+                    <div class="quiz-option" data-answer="wrong">At a robotics workshop</div>
+                    <div class="quiz-option" data-answer="correct">TikTok comment section</div>
+                    <div class="quiz-option" data-answer="wrong">At a bookstore</div>
+                    <div class="quiz-option" data-answer="wrong">Through mutual friends</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GOAT Quiz Section -->
+        <section class="goat-quiz hidden" id="goat-quiz">
+            <div class="quiz-container">
+                <h2 class="quiz-question">Who's the GOAT? 🐐</h2>
+                <div class="goat-options">
+                    <div class="goat-option" id="fethi-option" data-goat="fethi">Fethi</div>
+                    <div class="goat-option" id="ouissal-option" data-goat="ouissal">Ouissal</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal for GOAT message -->
+        <div class="modal" id="goat-modal">
+            <div class="modal-content">
+                <h2>That's right! 🎊</h2>
+                <p style="font-size: 1.3rem; line-height: 1.6;">
+                    Fethi is the GOAT...<br><br>
+                    BUT since it's YOUR birthday,<br>
+                    <strong>YOU'LL BE THE GOAT FOR TODAY ONLY!! 👑</strong>
+                </p>
+                <button onclick="continueToMessage()">Continue 🎉</button>
+            </div>
+        </div>
+
+        <!-- Message Section -->
+        <section class="message-section hidden" id="message-section">
+            <div class="message-container">
+                <h2>Dear Themy... 💜</h2>
+                <div class="message-text">
+                    <p class="glitchable">Twenty years of brilliance, creativity, and pure awesomeness! From building robots to capturing moments through your lens, you've shown the world what it means to create with passion.</p>
+                    
+                    <div class="quote-box">
+                        "The future belongs to those who believe in the beauty of their dreams."
+                        <br>– Eleanor Roosevelt
+                    </div>
+
+                    <p class="glitchable">Your DIY projects inspire, your love for books opens new worlds, and your robotics skills? Absolutely mind-blowing! You're not just turning 20 – you're leveling up to legendary status.</p>
+
+                    <div class="quote-box">
+                        "Be yourself; everyone else is already taken."
+                        <br>– Oscar Wilde
+                    </div>
+
+                    <p class="glitchable">Keep building, keep creating, keep capturing life's beautiful moments. May this year bring you endless adventures, groundbreaking projects, and all the books your heart desires!</p>
+
+                    <p style="margin-top: 40px; font-size: 1.5rem; font-weight: 700;">
+                        Here's to YOU, Themy! 🚀✨
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Section -->
+        <section class="final-section hidden" id="final-section">
+            <div>
+                <div class="cake-wrapper">
+                    <div class="cake-glitch-text" id="cake-text"></div>
+                    <div class="cake-emoji" id="cake">🎂</div>
+                </div>
+                <div class="final-message">
+                    Make a wish and blow out the candles! 🕯️✨
+                </div>
+                <div style="margin-top: 40px; font-size: 1.3rem;">
+                    May all your dreams come true, Themy!<br>
+                    Happy 20th Birthday! 🎊🎉🎈
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="bg-music" loop>
+        <source src="hbd.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="glitch-sound" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGmi78OScTgwNUKjk77RgGwU7k9jyz3ktBSh+zPLaizsKGGS56+mjUBELTKXh8bllHAU2jdXty3ovBSuBzvLZijcIG2rB8OWhTAwOUafi8bJfHAU5kdXzzn0vBSh9y/HajDsJFmG36Oqo}
